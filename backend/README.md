@@ -348,7 +348,10 @@ Content-Type: application/json
 {"email":"phuc@example.com","password":"StrongPassword123"}
 ```
 
-Email normalize lowercase. Thành công trả HTTP 200 cùng dạng `{user, accessToken}`
+Android cũng có thể gửi `{"username":"phuc123","password":"StrongPassword123"}`
+để đăng nhập bằng tên đăng nhập, không phân biệt chữ hoa/thường. Hai dạng request
+không được chứa cả `email` lẫn `username`. Email normalize lowercase. Thành công trả
+HTTP 200 cùng dạng `{user, accessToken}`
 và cập nhật `last_login = CURRENT_TIMESTAMP`.
 Email không tồn tại và password sai đều trả 401 với cùng response:
 

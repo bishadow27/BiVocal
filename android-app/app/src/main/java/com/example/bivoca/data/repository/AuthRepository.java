@@ -113,9 +113,7 @@ public class AuthRepository {
                 challenge.getNonce(), password)).enqueue(new Callback<LoginResponse>() {
             @Override public void onResponse(Call<LoginResponse> call, Response<LoginResponse> response) {
                 if (response.isSuccessful() && response.body() != null) callback.onSuccess(response.body());
-                else if (response.code() == 401) callback.onError("Mật khẩu xác minh không đúng.");
-                else if (response.code() == 409) callback.onError("Tài khoản Google không thể liên kết với tài khoản này.");
-                else callback.onError("Không thể liên kết tài khoản Google.");
+                else callback.onError(googleLinkError(response));
             }
             @Override public void onFailure(Call<LoginResponse> call, Throwable throwable) {
                 callback.onError("Không thể kết nối đến máy chủ. Vui lòng thử lại.");
@@ -160,6 +158,28 @@ public class AuthRepository {
         return "Đăng nhập Google không thành công.";
     }
 
+    static String googleLinkError(Response<?> response) {
+        String code = apiErrorCode(response);
+        if (response.code() == 401 && "LINK_REAUTH_FAILED".equals(code)) {
+            return "Mật khẩu xác minh không đúng.";
+        }
+        if (response.code() == 401 && ("AUTH_TOKEN_MISSING".equals(code)
+                || "AUTH_TOKEN_INVALID".equals(code) || "AUTH_USER_NOT_FOUND".equals(code))) {
+            return "Phiên đăng nhập BiVoca không hợp lệ. Vui lòng đăng nhập lại.";
+        }
+        if (response.code() == 401 && code != null && (code.startsWith("GOOGLE_")
+                || "GOOGLE_CHALLENGE_INVALID".equals(code))) {
+            return "Phiên xác minh Google không hợp lệ hoặc đã hết hạn. Vui lòng thử lại.";
+        }
+        if (response.code() == 409 && "GOOGLE_EMAIL_MISMATCH".equals(code)) {
+            return "Email Google phải trùng email tài khoản BiVoca.";
+        }
+        if (response.code() == 409 && "GOOGLE_IDENTITY_ALREADY_LINKED".equals(code)) {
+            return "Tài khoản Google này đã liên kết với tài khoản BiVoca khác.";
+        }
+        return "Không thể liên kết tài khoản Google. Vui lòng thử lại.";
+    }
+
     private static String apiErrorCode(Response<?> response) {
         if (response.errorBody() == null) return null;
         try {
@@ -177,13 +197,15 @@ public class AuthRepository {
             String password,
             LoginCallback callback
     ) {
+        submitLogin(new LoginRequest(email, password), callback, "Email hoặc mật khẩu không đúng.");
+    }
 
-        LoginRequest request =
-                new LoginRequest(
-                        email,
-                        password
-                );
+    public void loginWithUsername(String username, String password, LoginCallback callback) {
+        submitLogin(LoginRequest.forUsername(username, password), callback,
+                "Tên đăng nhập hoặc mật khẩu không đúng.");
+    }
 
+    private void submitLogin(LoginRequest request, LoginCallback callback, String credentialsError) {
         authApi.login(request)
                 .enqueue(new Callback<LoginResponse>() {
 
@@ -206,7 +228,7 @@ public class AuthRepository {
                         if (response.code() == 401) {
 
                             callback.onError(
-                                    "Email hoặc mật khẩu không đúng."
+                                    credentialsError
                             );
 
                         } else {

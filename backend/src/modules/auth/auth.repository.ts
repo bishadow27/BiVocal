@@ -12,6 +12,7 @@ export interface CreateUserData {
 export interface AuthRepository {
   create(input: CreateUserData): Promise<UserRow>;
   findByEmail(email: string): Promise<UserCredentialRow | undefined>;
+  findByUsername(username: string): Promise<UserCredentialRow | undefined>;
   findById(id: number): Promise<UserRow | undefined>;
   updateLastLogin(id: number): Promise<void>;
   findAuthVersion?(id: number): Promise<number | undefined>;
@@ -40,6 +41,13 @@ export function createAuthRepository(pool: Pool): AuthRepository {
       const result = await pool.query<UserCredentialRow>(
         `SELECT id, username, email, password_hash, full_name, avatar_url, created_at, auth_version
          FROM users WHERE LOWER(email) = LOWER($1)`, [email],
+      );
+      return result.rows[0];
+    },
+    async findByUsername(username) {
+      const result = await pool.query<UserCredentialRow>(
+        `SELECT id, username, email, password_hash, full_name, avatar_url, created_at, auth_version
+         FROM users WHERE LOWER(username) = LOWER($1)`, [username],
       );
       return result.rows[0];
     },

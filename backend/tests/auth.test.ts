@@ -60,6 +60,7 @@ describe('Milestone 2 auth HTTP API (real bcrypt/JWT; no PostgreSQL)', () => {
         return user;
       },
       async findByEmail(email) { return users.find((user) => user.email === email); },
+      async findByUsername(username) { return users.find((user) => user.username.toLowerCase() === username.toLowerCase()); },
       async findById(id) { return users.find((user) => user.id === id); },
       async updateLastLogin(id) { lastLogins.push(id); },
     };
@@ -171,6 +172,26 @@ describe('Milestone 2 auth HTTP API (real bcrypt/JWT; no PostgreSQL)', () => {
     assert.deepEqual(lastLogins, [42]);
     assert.ok(!JSON.stringify(body).includes('password_hash'));
     assert.ok(!JSON.stringify(body).includes(existingHash));
+  });
+  it('logs in with a case-insensitive username and preserves the user identity', async () => {
+    const response = await post('login', { username: ' existing ', password });
+    assert.equal(response.status, 200);
+    const body = await response.json() as { user: { id: number }; accessToken: string };
+    assert.equal(body.user.id, 42);
+    assert.equal(tokens.verify(body.accessToken), 42);
+    assert.deepEqual(lastLogins, [42]);
+  });
+  it('gives missing usernames and wrong passwords the same response', async () => {
+    const wrong = await post('login', { username: 'Existing', password: 'IncorrectPassword123' });
+    const missing = await post('login', { username: 'Missing', password });
+    assert.equal(wrong.status, 401);
+    assert.equal(missing.status, 401);
+    assert.deepEqual(await wrong.json(), await missing.json());
+    assert.deepEqual(lastLogins, []);
+  });
+  it('rejects ambiguous or malformed login identifiers', async () => {
+    assert.equal((await post('login', { username: 'Existing', email: 'existing@example.com', password })).status, 400);
+    assert.equal((await post('login', { username: 'bad-name', password })).status, 400);
   });
   it('wrong password and missing email return the same 401 code/message', async () => {
     const wrong = await post('login', { email: 'existing@example.com', password: 'IncorrectPassword123' });

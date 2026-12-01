@@ -92,19 +92,19 @@ public class LoginApprovedUiTest {
             });
             screenshot("login-top.png");
             onView(withId(R.id.buttonLogin)).perform(scrollTo(),click());
-            onView(withId(R.id.textError)).check(matches(withText("Vui lòng nhập email.")));
+            onView(withId(R.id.textError)).check(matches(withText("Vui lòng nhập tên đăng nhập.")));
             screenshot("login-local-validation.png");
-            onView(withId(R.id.editEmail)).perform(scrollTo(),replaceText("invalid"));
+            onView(withId(R.id.editEmail)).perform(scrollTo(),replaceText("bad-name"));
             onView(withId(R.id.editPassword)).perform(scrollTo(),replaceText("UiPreview123"));
             closeSoftKeyboard();
             onView(withId(R.id.buttonLogin)).perform(scrollTo(),click());
-            onView(withId(R.id.textError)).check(matches(withText("Email không hợp lệ.")));
+            onView(withId(R.id.textError)).check(matches(withText("Tên đăng nhập không hợp lệ.")));
             onView(withId(R.id.buttonTogglePassword)).perform(scrollTo(),click());
             scenario.onActivity(activity -> assertFalse(((EditText)activity.findViewById(R.id.editPassword)).getTransformationMethod() instanceof PasswordTransformationMethod));
             scenario.recreate();
             awaitLayout(scenario);
             scenario.onActivity(activity -> {
-                assertEquals("invalid",((EditText)activity.findViewById(R.id.editEmail)).getText().toString());
+                assertEquals("bad-name",((EditText)activity.findViewById(R.id.editEmail)).getText().toString());
                 assertEquals(12,((EditText)activity.findViewById(R.id.editPassword)).length());
                 assertFalse(((EditText)activity.findViewById(R.id.editPassword)).getTransformationMethod() instanceof PasswordTransformationMethod);
             });

@@ -23,6 +23,7 @@ function repository(overrides: Partial<AuthRepository> = {}): AuthRepository {
   return {
     async create() { return baseUser(); },
     async findByEmail() { return undefined; },
+    async findByUsername() { return undefined; },
     async findById() { return undefined; },
     async updateLastLogin() {},
     ...overrides,

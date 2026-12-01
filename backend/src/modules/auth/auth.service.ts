@@ -58,7 +58,9 @@ export function createAuthService(repository: AuthRepository, passwords: Passwor
       return { user: toUser(user), accessToken: tokens.sign(user.id, user.auth_version ?? 1) };
     },
     async login(input: LoginInput): Promise<AuthResponse> {
-      const user = await repository.findByEmail(input.email);
+      const user = 'username' in input
+        ? await repository.findByUsername(input.username)
+        : await repository.findByEmail(input.email);
       if (!user) {
         await passwords.compareMissingUser(input.password);
         throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');

@@ -83,6 +83,15 @@ public class AuthRepositoryRegistrationErrorTest {
                 AuthRepository.googleLoginError(errorBody(503, "GOOGLE_AUTH_NOT_CONFIGURED", "technical")));
     }
 
+    @Test public void googleLinkOnlyCallsPasswordWrongForReauthenticationFailure() {
+        assertEquals("Mật khẩu xác minh không đúng.",
+                AuthRepository.googleLinkError(errorBody(401, "LINK_REAUTH_FAILED", "technical")));
+        assertEquals("Phiên xác minh Google không hợp lệ hoặc đã hết hạn. Vui lòng thử lại.",
+                AuthRepository.googleLinkError(errorBody(401, "GOOGLE_CHALLENGE_INVALID", "technical")));
+        assertEquals("Phiên đăng nhập BiVoca không hợp lệ. Vui lòng đăng nhập lại.",
+                AuthRepository.googleLinkError(errorBody(401, "AUTH_TOKEN_INVALID", "technical")));
+    }
+
     private static Response<LoginResponse> error(int status, String code) {
         return Response.error(status, ResponseBody.create(MediaType.parse("application/json"),
                 "{\"error\":{\"code\":\"" + code + "\"}}"));

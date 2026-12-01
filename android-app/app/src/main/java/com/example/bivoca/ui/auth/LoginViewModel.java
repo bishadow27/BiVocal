@@ -3,13 +3,15 @@ package com.example.bivoca.ui.auth;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
-import android.util.Patterns;
+import java.util.regex.Pattern;
 
 import com.example.bivoca.data.model.LoginResponse;
 import com.example.bivoca.data.model.GoogleChallengeResponse;
 import com.example.bivoca.data.repository.AuthRepository;
 
 public class LoginViewModel extends ViewModel {
+
+    private static final Pattern USERNAME = Pattern.compile("[A-Za-z0-9_]{3,30}");
 
     private final AuthRepository repository =
             new AuthRepository();
@@ -73,7 +75,7 @@ public class LoginViewModel extends ViewModel {
     }
 
     public void login(
-            String email,
+            String username,
             String password
     ) {
 
@@ -81,9 +83,9 @@ public class LoginViewModel extends ViewModel {
             return;
         }
 
-        if (email == null || email.trim().isEmpty()) {
+        if (username == null || username.trim().isEmpty()) {
 
-            error.setValue("Vui lòng nhập email.");
+            error.setValue("Vui lòng nhập tên đăng nhập.");
             return;
         }
 
@@ -93,15 +95,15 @@ public class LoginViewModel extends ViewModel {
             return;
         }
 
-        if (!Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()) {
-            error.setValue("Email không hợp lệ.");
+        if (!USERNAME.matcher(username.trim()).matches()) {
+            error.setValue("Tên đăng nhập không hợp lệ.");
             return;
         }
 
         loading.setValue(true);
 
-        repository.login(
-                email.trim(),
+        repository.loginWithUsername(
+                username.trim(),
                 password,
                 new AuthRepository.LoginCallback() {
 

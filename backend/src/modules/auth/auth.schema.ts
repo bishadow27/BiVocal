@@ -12,7 +12,10 @@ export const registerSchema = z.object({
   fullName: z.string().trim().min(1).max(100).optional(),
 }).strict();
 
-export const loginSchema = z.object({ email, password }).strict();
+export const loginSchema = z.union([
+  z.object({ email, password }).strict(),
+  z.object({ username: z.string().trim().regex(/^[A-Za-z0-9_]{3,30}$/), password }).strict(),
+]);
 export const googleAuthSchema = z.object({
   idToken: z.string().min(100).max(8192),
   challengeId: z.string().uuid(),

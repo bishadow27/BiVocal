@@ -5,6 +5,7 @@
     <string name="login_heading">ĐĂNG NHẬP</string>
     <string name="login_email_label">Email</string>
     <string name="login_email_hint">Nhập email</string>
+    <string name="login_username_hint">Nhập tên đăng nhập</string>
     <string name="login_password_label">Mật khẩu</string>
     <string name="login_password_hint">Nhập mật khẩu</string>
     <string name="login_show_password">Hiện mật khẩu</string>
